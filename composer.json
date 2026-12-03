@@ -77,13 +77,16 @@
         }
     },
     "config": {
-        "optimize-autoloader": true,
-        "preferred-install": "dist",
-        "sort-packages": true,
         "allow-plugins": {
-            "pestphp/pest-plugin": true,
-            "php-http/discovery": true
-        }
+        "pestphp/pest-plugin": true,
+        "php-http/discovery": true
+        },
+        "optimize-autoloader": true,
+        "platform": {
+            "php": "8.3.6"
+        },
+        "preferred-install": "dist",
+        "sort-packages": true
     },
     "minimum-stability": "stable",
     "prefer-stable": true
