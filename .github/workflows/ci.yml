@@ -75,11 +75,21 @@ jobs:
         run: docker compose up -d --build
       - name: L'application répond et les données de démonstration sont chargées
         run: |
+          echo "1. Attente de l'application"
           for i in $(seq 1 60); do curl -sf http://localhost:8080/up > /dev/null && break; sleep 3; done
-          curl -sf http://localhost:8080/login | grep -q "GedFlow"
+          curl -sf http://localhost:8080/up > /dev/null
+          echo "2. Page de connexion"
+          curl -sf http://localhost:8080/login | grep -qi "gedflow"
+          echo "3. Relance des validations en retard"
           docker compose exec -T app php artisan ged:remind-overdue
-          # Les notifications de démonstration passent par SMTP : Mailpit doit en avoir reçu.
-          test "$(curl -sf http://localhost:8025/api/v1/messages | jq .total)" -gt 0
+          echo "4. E-mails reçus par Mailpit (le worker les envoie en arrière-plan : on attend jusqu'à 90 s)"
+          for i in $(seq 1 30); do
+            total=$(curl -sf http://localhost:8025/api/v1/messages | jq .total)
+            [ "${total:-0}" -gt 0 ] && break
+            sleep 3
+          done
+          echo "Messages reçus : ${total:-0}"
+          test "${total:-0}" -gt 0
           echo "✅ GedFlow démarré : application, PostgreSQL, worker, planificateur et Mailpit"
       - name: Journaux en cas d'échec
         if: failure()
